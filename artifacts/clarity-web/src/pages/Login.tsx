@@ -13,6 +13,7 @@ const fieldClass =
 export default function Login({ onLogin }: LoginProps) {
   const [step, setStep] = useState<Step>("invite");
   const [mode, setMode] = useState<Mode>("signup");
+  const [inviteAccepted, setInviteAccepted] = useState(false);
   const [inviteCode, setInviteCode] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -39,6 +40,8 @@ export default function Login({ onLogin }: LoginProps) {
         return;
       }
       setError("");
+      setInviteAccepted(true);
+      setMode("signup");
       setStep("account");
     } catch {
       setError("Could not reach the API.");
@@ -126,6 +129,17 @@ export default function Login({ onLogin }: LoginProps) {
                 {busy ? "Checking…" : "Let’s go"}
               </button>
             </form>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("signin");
+                setError("");
+                setStep("account");
+              }}
+              className="mt-4 w-full text-center text-sm font-semibold text-[#ff5a7a]"
+            >
+              Already have an account? Sign in
+            </button>
           </>
         ) : (
           <>
@@ -168,8 +182,16 @@ export default function Login({ onLogin }: LoginProps) {
             <button
               type="button"
               onClick={() => {
-                setMode(mode === "signup" ? "signin" : "signup");
                 setError("");
+                if (mode === "signin") {
+                  if (inviteAccepted) {
+                    setMode("signup");
+                  } else {
+                    setStep("invite");
+                  }
+                  return;
+                }
+                setMode("signin");
               }}
               className="mt-4 w-full text-center text-sm font-semibold text-[#ff5a7a]"
             >

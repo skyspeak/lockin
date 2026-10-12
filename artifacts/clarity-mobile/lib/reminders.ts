@@ -39,17 +39,21 @@ export async function reminderPermission(): Promise<"on" | "off" | "unavailable"
   return current.status === "granted" ? "on" : "off";
 }
 
-export async function registerPushReminders(apiBase: string, apiKey: string): Promise<"on" | "off" | "unavailable"> {
+async function registerPushToken(
+  apiBase: string,
+  apiKey: string,
+  requestPermission: boolean,
+): Promise<"on" | "off" | "unavailable"> {
   if (Platform.OS === "web") return "unavailable";
-  listenForReminderTaps();
 
   const current = await Notifications.getPermissionsAsync();
   let status = current.status;
-  if (status !== "granted") {
+  if (status !== "granted" && requestPermission) {
     const asked = await Notifications.requestPermissionsAsync();
     status = asked.status;
   }
   if (status !== "granted") return "off";
+  listenForReminderTaps();
 
   const id = projectId();
   if (!id) return "unavailable";
@@ -76,6 +80,16 @@ export async function registerPushReminders(apiBase: string, apiKey: string): Pr
   } catch {
     return "unavailable";
   }
+}
+
+/** Ask for notification permission. Used from Settings, after the user taps Reminders. */
+export function registerPushReminders(apiBase: string, apiKey: string) {
+  return registerPushToken(apiBase, apiKey, true);
+}
+
+/** Refresh the push token when permission was already granted. Does not prompt. */
+export function syncGrantedPushReminders(apiBase: string, apiKey: string) {
+  return registerPushToken(apiBase, apiKey, false);
 }
 
 export async function unregisterPushReminders(): Promise<void> {

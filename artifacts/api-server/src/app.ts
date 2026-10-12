@@ -98,6 +98,8 @@ if (webRoot) {
   app.get("/privacy.html", sendLegal("privacy.html"));
   app.get("/terms", sendLegal("terms.html"));
   app.get("/terms.html", sendLegal("terms.html"));
+  app.get("/support", sendLegal("support.html"));
+  app.get("/support.html", sendLegal("support.html"));
   app.use(express.static(webRoot, { index: false, fallthrough: true }));
   app.use((req: Request, res: Response, next: NextFunction) => {
     if (req.method !== "GET" && req.method !== "HEAD") return next();

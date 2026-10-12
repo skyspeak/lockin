@@ -7,7 +7,7 @@ import Home from "@/pages/Home";
 import Login from "@/pages/Login";
 import FollowUps from "@/pages/FollowUps";
 import FollowUpDetail from "@/pages/FollowUpDetail";
-import { PrivacyPage, TermsPage } from "@/pages/Legal";
+import { PrivacyPage, SupportPage, TermsPage } from "@/pages/Legal";
 import { AccountBar } from "@/components/AccountBar";
 import { ApiKeyContext } from "@/lib/auth-context";
 
@@ -45,6 +45,7 @@ export default function App() {
 
   if (location === "/privacy") return <PrivacyPage />;
   if (location === "/terms") return <TermsPage />;
+  if (location === "/support") return <SupportPage />;
 
   if (!apiKey) {
     return <Login onLogin={handleLogin} />;

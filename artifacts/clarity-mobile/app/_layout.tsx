@@ -18,7 +18,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthScreen } from "@/components/AuthScreen";
 import { ApiKeyContext, SessionContext } from "@/components/AuthContext";
 import { getApiBasePath, normalizeApiOrigin, resolveDefaultApiOrigin } from "@/constants/api";
-import { registerPushReminders, unregisterPushReminders } from "@/lib/reminders";
+import { syncGrantedPushReminders, unregisterPushReminders } from "@/lib/reminders";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -76,7 +76,7 @@ export default function RootLayout() {
     void (async () => {
       const origin = (await AsyncStorage.getItem(SERVER_STORAGE_KEY)) || resolveDefaultApiOrigin();
       if (cancelled || !origin) return;
-      await registerPushReminders(getApiBasePath(origin), apiKey);
+      await syncGrantedPushReminders(getApiBasePath(origin), apiKey);
     })();
     return () => {
       cancelled = true;
@@ -93,15 +93,21 @@ export default function RootLayout() {
 
   const deleteAccount = useCallback(async () => {
     const origin = (await AsyncStorage.getItem(SERVER_STORAGE_KEY)) || resolveDefaultApiOrigin();
-    if (apiKey && origin) {
-      try {
-        await fetch(`${getApiBasePath(origin)}/auth/account`, {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${apiKey}` },
-        });
-      } catch {
-        // Still sign out locally so the device is not stuck.
-      }
+    if (!apiKey || !origin) {
+      throw new Error("Sign in again and try once more.");
+    }
+    let res: Response;
+    try {
+      res = await fetch(`${getApiBasePath(origin)}/auth/account`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${apiKey}` },
+      });
+    } catch {
+      throw new Error("Check your network and try again.");
+    }
+    if (!res.ok) {
+      const body = (await res.json().catch(() => ({}))) as { error?: string };
+      throw new Error(body.error || "Please try again.");
     }
     logout();
   }, [apiKey, logout]);

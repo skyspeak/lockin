@@ -4,6 +4,7 @@ import {
   googleAuthUrl,
   googleConfigured,
   googleStatus,
+  isDigestOperator,
   publicOrigin,
   saveGoogleTokens,
   verifyGoogleState,
@@ -11,12 +12,21 @@ import {
 
 const router = Router();
 
-router.get("/status", requireAuth, async (_req, res) => {
+router.get("/status", requireAuth, async (req, res) => {
+  const canConnect = await isDigestOperator(req.userId);
+  if (!canConnect) {
+    res.json({ connected: false, email: null, configured: false, canConnect: false });
+    return;
+  }
   const status = await googleStatus();
-  res.json(status);
+  res.json({ ...status, canConnect: true });
 });
 
-router.get("/connect", requireAuth, async (_req, res) => {
+router.get("/connect", requireAuth, async (req, res) => {
+  if (!(await isDigestOperator(req.userId))) {
+    res.status(403).json({ error: "Gmail connect is only available for the Lock In operator account." });
+    return;
+  }
   if (!googleConfigured()) {
     res.status(503).json({
       error: "Google is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on Railway.",

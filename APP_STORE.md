@@ -7,6 +7,7 @@ Live API / privacy URLs (current production):
 - App: `https://workspaceapi-server-production-2b2a.up.railway.app`
 - Privacy: `https://workspaceapi-server-production-2b2a.up.railway.app/privacy`
 - Terms: `https://workspaceapi-server-production-2b2a.up.railway.app/terms`
+- Support: `https://workspaceapi-server-production-2b2a.up.railway.app/support`
 
 Bundle ID: `com.skyspeak.lockin`  
 EAS project: `@skyspeak/lockin`  
@@ -130,7 +131,9 @@ Lock In is a voice-first capture app. Open it, speak a thought, and tap to send.
 
 ### Support URL
 
-Use the same Railway site, or a page you control. Apple requires a working URL. Privacy URL can double as support if needed: the `/privacy` page includes a contact line.
+`https://workspaceapi-server-production-2b2a.up.railway.app/support`
+
+That page includes `stuymusty@gmail.com` and the delete-account steps. Apple requires this URL to load.
 
 ### Screenshots (required)
 
@@ -150,16 +153,19 @@ Tips: use a light home-screen-adjacent look, no debug banners, no TestFlight wat
 
 ```
 Lock In is a voice-first task app. New accounts require an invite code.
-Please use the demo account below instead of creating a new one.
+Please use the demo account below. On the first screen, tap “Already have an account? Sign in”. Do not create a new account.
 
 Demo account:
 Email: [create this on production before submit]
 Password: [strong password]
 
-The mic permission is used only when the Speak tab is open, to capture a thought.
+The mic permission is used only when you tap the microphone on the Speak tab.
+Reminders stay off until the user turns them on in Settings.
 Account deletion is in Settings → Delete account.
+Privacy Policy and Terms are linked on the sign-in screen and in Settings.
 
 Privacy policy: https://workspaceapi-server-production-2b2a.up.railway.app/privacy
+Support: https://workspaceapi-server-production-2b2a.up.railway.app/support
 ```
 
 Create that demo account on production **before** you submit, and do not delete it while the app is In Review.

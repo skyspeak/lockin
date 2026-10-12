@@ -22,9 +22,37 @@ function LegalPage({ title, updated, children }: LegalPageProps) {
   );
 }
 
+export function SupportPage() {
+  return (
+    <LegalPage title="Support" updated="October 12, 2026">
+      <p>
+        Lock In turns a spoken thought into tasks. If something breaks, email{" "}
+        <a className="font-semibold text-[#ff5a7a]" href="mailto:stuymusty@gmail.com">
+          stuymusty@gmail.com
+        </a>
+        .
+      </p>
+      <h2 className="text-base font-semibold pt-2">Delete your account</h2>
+      <p>
+        On iPhone, open Settings and tap Delete account. On the web, use Delete account in the account
+        bar. Deletion removes your email, password, thoughts, and tasks.
+      </p>
+      <p>
+        <a className="font-semibold text-[#ff5a7a]" href="/privacy">
+          Privacy Policy
+        </a>
+        {" · "}
+        <a className="font-semibold text-[#ff5a7a]" href="/terms">
+          Terms of Use
+        </a>
+      </p>
+    </LegalPage>
+  );
+}
+
 export function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="August 16, 2026">
+    <LegalPage title="Privacy Policy" updated="October 12, 2026">
       <p>
         Lock In is a voice-first task app. This policy explains what we collect, why, and how you can
         delete it. By creating an account you agree to this policy.
@@ -38,6 +66,10 @@ export function PrivacyPage() {
           transcribe speech and turn it into tasks. We do not keep the audio file after processing.
         </li>
         <li>Basic technical logs (for example request time and error codes) to keep the service reliable.</li>
+        <li>
+          A push token for this phone, if you turn on reminders. We use it only to send task nudges. We do
+          not use it for advertising.
+        </li>
       </ul>
       <h2 className="text-base font-semibold pt-2">How we use it</h2>
       <p>
@@ -61,8 +93,11 @@ export function PrivacyPage() {
       <p>Lock In is not directed at children under 13, and we do not knowingly collect their data.</p>
       <h2 className="text-base font-semibold pt-2">Contact</h2>
       <p>
-        For privacy questions or to request deletion if you cannot use the in-app control, contact the
-        developer through the App Store listing or the support email published with the app.
+        For privacy questions, or to request deletion if you cannot use the in-app control, email{" "}
+        <a className="font-semibold text-[#ff5a7a]" href="mailto:stuymusty@gmail.com">
+          stuymusty@gmail.com
+        </a>
+        .
       </p>
     </LegalPage>
   );
@@ -70,7 +105,7 @@ export function PrivacyPage() {
 
 export function TermsPage() {
   return (
-    <LegalPage title="Terms of Use" updated="August 16, 2026">
+    <LegalPage title="Terms of Use" updated="October 12, 2026">
       <p>
         Lock In helps you capture thoughts by voice and turn them into tasks. The service is provided as
         is. Please use it for your own personal organization.
@@ -91,7 +126,18 @@ export function TermsPage() {
         mistakes, downtime, or any damages that come from using the app.
       </p>
       <h2 className="text-base font-semibold pt-2">Termination</h2>
-      <p>You can delete your account at any time. We may delete accounts that violate these terms.</p>
+      <p>
+        You can delete your account at any time in the iPhone app under Settings, or from the account bar
+        on the web. We may delete accounts that violate these terms.
+      </p>
+      <h2 className="text-base font-semibold pt-2">Contact</h2>
+      <p>
+        Questions:{" "}
+        <a className="font-semibold text-[#ff5a7a]" href="mailto:stuymusty@gmail.com">
+          stuymusty@gmail.com
+        </a>
+        .
+      </p>
     </LegalPage>
   );
 }

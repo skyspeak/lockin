@@ -12,22 +12,13 @@ import { registerPushReminders, reminderPermission } from "@/lib/reminders";
 const SERVER_STORAGE_KEY = "clarity_api_server_url";
 const PRIVACY_PATH = "/privacy";
 const TERMS_PATH = "/terms";
+const SUPPORT_PATH = "/support";
 
 async function openWeb(path = "") {
   const stored = await AsyncStorage.getItem(SERVER_STORAGE_KEY);
   const origin = (stored || resolveDefaultApiOrigin()).replace(/\/+$/, "");
   if (!origin) return;
   await WebBrowser.openBrowserAsync(`${origin}${path}`);
-}
-
-async function openTestFlightUpdate() {
-  const testflight = "itms-beta://";
-  const canOpen = await Linking.canOpenURL(testflight);
-  if (canOpen) {
-    await Linking.openURL(testflight);
-    return;
-  }
-  await Linking.openURL("https://apps.apple.com/app/testflight/id899247664");
 }
 
 export default function SettingsScreen() {
@@ -55,25 +46,6 @@ export default function SettingsScreen() {
     }
   };
 
-  const connectGmail = async () => {
-    const stored = await AsyncStorage.getItem(SERVER_STORAGE_KEY);
-    const origin = stored || resolveDefaultApiOrigin();
-    if (!origin) return;
-    try {
-      const res = await fetch(`${getApiBasePath(origin)}/google/connect`, {
-        headers: { Authorization: `Bearer ${apiKey}` },
-      });
-      const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-      if (!res.ok || !body.url) {
-        Alert.alert("Gmail", body.error || "Could not start Gmail connect.");
-        return;
-      }
-      await WebBrowser.openBrowserAsync(body.url);
-    } catch {
-      Alert.alert("Gmail", "Could not start Gmail connect.");
-    }
-  };
-
   const confirmDelete = () => {
     Alert.alert(
       "Delete account?",
@@ -84,7 +56,10 @@ export default function SettingsScreen() {
           text: "Delete",
           style: "destructive",
           onPress: () => {
-            void deleteAccount();
+            void deleteAccount().catch((err: unknown) => {
+              const message = err instanceof Error ? err.message : "Please try again.";
+              Alert.alert("Could not delete the account", message);
+            });
           },
         },
       ],
@@ -107,11 +82,6 @@ export default function SettingsScreen() {
           </Text>
         </Pressable>
         <View style={styles.hairline} />
-        <Pressable style={styles.row} onPress={() => void connectGmail()}>
-          <Text style={styles.rowTitle}>Connect Gmail</Text>
-          <Text style={styles.rowHint}>Used for the 9pm task email and calendar invites</Text>
-        </Pressable>
-        <View style={styles.hairline} />
         <Pressable style={styles.row} onPress={() => void openWeb()}>
           <Text style={styles.rowTitle}>View tasks on the web</Text>
           <Text style={styles.rowHint}>Opens Lock In in Safari</Text>
@@ -127,9 +97,9 @@ export default function SettingsScreen() {
           <Text style={styles.rowHint}>The rules for using Lock In</Text>
         </Pressable>
         <View style={styles.hairline} />
-        <Pressable style={styles.row} onPress={() => void openTestFlightUpdate()}>
-          <Text style={styles.rowTitle}>Get TestFlight update</Text>
-          <Text style={styles.rowHint}>Opens TestFlight so you can install the latest build</Text>
+        <Pressable style={styles.row} onPress={() => void openWeb(SUPPORT_PATH)}>
+          <Text style={styles.rowTitle}>Support</Text>
+          <Text style={styles.rowHint}>Email us if something breaks</Text>
         </Pressable>
         <View style={styles.hairline} />
         <Pressable style={styles.row} onPress={logout}>

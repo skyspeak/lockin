@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { google } from "googleapis";
-import { db, googleOAuthTable } from "@workspace/db";
+import { db, googleOAuthTable, usersTable } from "@workspace/db";
 import { logger } from "./logger";
 
 const OPERATOR_ID = "operator";
@@ -33,6 +33,15 @@ function clientId(): string {
 
 function clientSecret(): string {
   return process.env.GOOGLE_CLIENT_SECRET?.trim() || "";
+}
+
+export async function isDigestOperator(userId: string): Promise<boolean> {
+  const [user] = await db
+    .select({ email: usersTable.email })
+    .from(usersTable)
+    .where(eq(usersTable.id, userId))
+    .limit(1);
+  return user?.email === digestEmail();
 }
 
 export function googleConfigured(): boolean {

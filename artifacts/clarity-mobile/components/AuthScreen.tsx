@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
+import * as WebBrowser from "expo-web-browser";
 import { getApiBasePath, resolveDefaultApiOrigin } from "@/constants/api";
 
 interface AuthScreenProps {
@@ -11,10 +12,17 @@ interface AuthScreenProps {
 type Step = "invite" | "account";
 type Mode = "signin" | "signup";
 
+function openLegal(path: "/terms" | "/privacy") {
+  const origin = resolveDefaultApiOrigin().replace(/\/+$/, "");
+  if (!origin) return;
+  void WebBrowser.openBrowserAsync(`${origin}${path}`);
+}
+
 export function AuthScreen({ onAuth }: AuthScreenProps) {
   const serverUrl = resolveDefaultApiOrigin();
   const [step, setStep] = useState<Step>("invite");
   const [mode, setMode] = useState<Mode>("signup");
+  const [inviteAccepted, setInviteAccepted] = useState(false);
   const [inviteCode, setInviteCode] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -46,6 +54,8 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
         return;
       }
       setError("");
+      setInviteAccepted(true);
+      setMode("signup");
       setStep("account");
     } catch {
       setError("Could not reach Lock In. Check your network.");
@@ -134,6 +144,16 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
             >
               <Text style={styles.buttonText}>{busy ? "Checking…" : "Continue"}</Text>
             </Pressable>
+            <Pressable
+              onPress={() => {
+                setMode("signin");
+                setError("");
+                setStep("account");
+              }}
+              style={styles.switchMode}
+            >
+              <Text style={styles.switchModeText}>Already have an account? Sign in</Text>
+            </Pressable>
           </>
         ) : (
           <>
@@ -186,8 +206,16 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
             </Pressable>
             <Pressable
               onPress={() => {
-                setMode(mode === "signup" ? "signin" : "signup");
                 setError("");
+                if (mode === "signin") {
+                  if (inviteAccepted) {
+                    setMode("signup");
+                  } else {
+                    setStep("invite");
+                  }
+                  return;
+                }
+                setMode("signin");
               }}
               style={styles.switchMode}
             >
@@ -199,7 +227,15 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
         )}
 
         <Text style={styles.legal}>
-          By continuing you agree to the Terms and Privacy Policy on the Lock In website.
+          By continuing you agree to the{" "}
+          <Text style={styles.legalLink} onPress={() => void openLegal("/terms")}>
+            Terms
+          </Text>{" "}
+          and{" "}
+          <Text style={styles.legalLink} onPress={() => void openLegal("/privacy")}>
+            Privacy Policy
+          </Text>
+          .
         </Text>
       </View>
     </SafeAreaView>
@@ -289,5 +325,10 @@ const styles = StyleSheet.create({
     color: "#a06d62",
     textAlign: "center",
     lineHeight: 18,
+  },
+  legalLink: {
+    color: "#ff5a7a",
+    fontWeight: "600",
+    textDecorationLine: "underline",
   },
 });

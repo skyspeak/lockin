@@ -4,7 +4,12 @@ import { Link } from "wouter";
 export function AccountBar({ token, onLogout }: { token: string; onLogout: () => void }) {
   const [email, setEmail] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [gmail, setGmail] = useState<{ connected: boolean; email: string | null; configured: boolean } | null>(null);
+  const [gmail, setGmail] = useState<{
+    connected: boolean;
+    email: string | null;
+    configured: boolean;
+    canConnect: boolean;
+  } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -18,8 +23,13 @@ export function AccountBar({ token, onLogout }: { token: string; onLogout: () =>
     fetch("/api/google/status", { headers: { Authorization: `Bearer ${token}` } })
       .then(async (res) => {
         if (!res.ok) return;
-        const body = (await res.json()) as { connected: boolean; email: string | null; configured: boolean };
-        if (!cancelled) setGmail(body);
+        const body = (await res.json()) as {
+          connected: boolean;
+          email: string | null;
+          configured: boolean;
+          canConnect?: boolean;
+        };
+        if (!cancelled) setGmail({ ...body, canConnect: Boolean(body.canConnect) });
       })
       .catch(() => {});
     return () => {
@@ -86,18 +96,20 @@ export function AccountBar({ token, onLogout }: { token: string; onLogout: () =>
             <span className="text-xs font-semibold text-[#ff5a7a]">Gmail connected</span>
           ) : null}
           {email ? <span className="hidden sm:inline text-xs text-[#a06d62] truncate max-w-[140px]">{email}</span> : null}
-          {gmail?.connected ? (
-            <span className="hidden md:inline text-xs text-[#a06d62]">Gmail connected</span>
-          ) : (
-            <button
-              type="button"
-              onClick={() => void connectGmail()}
-              disabled={busy}
-              className="text-sm font-semibold text-[#ff5a7a] hover:text-[#e63e64] disabled:opacity-60"
-            >
-              Connect Gmail
-            </button>
-          )}
+          {gmail?.canConnect ? (
+            gmail.connected ? (
+              <span className="hidden md:inline text-xs text-[#a06d62]">Gmail connected</span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void connectGmail()}
+                disabled={busy}
+                className="text-sm font-semibold text-[#ff5a7a] hover:text-[#e63e64] disabled:opacity-60"
+              >
+                Connect Gmail
+              </button>
+            )
+          ) : null}
           <button
             type="button"
             onClick={() => void deleteAccount()}
