@@ -29,7 +29,7 @@ router.get("/connect", requireAuth, async (req, res) => {
   }
   if (!googleConfigured()) {
     res.status(503).json({
-      error: "Google is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on Railway.",
+      error: "Google is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the server environment (Vercel project settings).",
     });
     return;
   }

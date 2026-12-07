@@ -2,7 +2,7 @@
 
 Lock In sends your 9pm PT task list and creates calendar events through **one** Google account: `stuymusty@gmail.com`. You do this once. You cannot paste a Gmail password into the app.
 
-Production origin: `https://workspaceapi-server-production-2b2a.up.railway.app`
+Production origin: `https://lockin-api-server.vercel.app`
 
 ## 1. Google Cloud project
 
@@ -29,19 +29,19 @@ Until the app is published on Google’s OAuth screen, only test users can conne
 1. APIs & Services → Credentials → Create credentials → **OAuth client ID**.
 2. Application type: **Web application**.
 3. Authorized redirect URIs, add exactly:
-   `https://workspaceapi-server-production-2b2a.up.railway.app/api/google/callback`
+   `https://lockin-api-server.vercel.app/api/google/callback`
 4. Create. Copy **Client ID** and **Client secret**.
 
-## 4. Railway variables
+## 4. Vercel environment variables
 
-On the API service, set:
+On the Vercel project (Settings → Environment Variables, Production), set:
 
 | Variable | Value |
 |---|---|
 | `GOOGLE_CLIENT_ID` | the client id |
 | `GOOGLE_CLIENT_SECRET` | the client secret |
 | `DIGEST_EMAIL` | `stuymusty@gmail.com` |
-| `PUBLIC_ORIGIN` | `https://workspaceapi-server-production-2b2a.up.railway.app` |
+| `PUBLIC_ORIGIN` | `https://lockin-api-server.vercel.app` |
 
 Redeploy after saving.
 
@@ -58,11 +58,11 @@ If Google does not return a refresh token, open [Google Account → Third-party 
 ## 7. Test the digest
 
 ```bash
-curl -sS -X POST https://workspaceapi-server-production-2b2a.up.railway.app/api/cron/digest \
+curl -sS -X POST https://lockin-api-server.vercel.app/api/cron/digest \
   -H "Authorization: Bearer $API_SECRET"
 ```
 
-You should get `{ "sent": true, "count": N }` and an email. The same job runs by itself at **9:00pm America/Los_Angeles** every day.
+You should get `{ "sent": true, "count": N }` and an email. The same job runs by itself at **9:00pm America/Los_Angeles** every day, triggered by Supabase pg_cron (see `docs/DEPLOY_VERCEL.md`).
 
 ## 8. Calendar from voice
 
