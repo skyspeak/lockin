@@ -1,13 +1,13 @@
 # Publish Lock In with user accounts
 
-This branch adds email/password signup so anyone can create their own account. Tasks stay private to that account. Use this checklist to ship it to Railway, then the App Store.
+This branch adds email/password signup so anyone can create their own account. Tasks stay private to that account. Use this checklist to ship it to Vercel, then the App Store.
 
 Live API / privacy URLs (current production):
 
-- App: `https://workspaceapi-server-production-2b2a.up.railway.app`
-- Privacy: `https://workspaceapi-server-production-2b2a.up.railway.app/privacy`
-- Terms: `https://workspaceapi-server-production-2b2a.up.railway.app/terms`
-- Support: `https://workspaceapi-server-production-2b2a.up.railway.app/support`
+- App: `https://lockin-api-server.vercel.app`
+- Privacy: `https://lockin-api-server.vercel.app/privacy`
+- Terms: `https://lockin-api-server.vercel.app/terms`
+- Support: `https://lockin-api-server.vercel.app/support`
 
 Bundle ID: `com.skyspeak.lockin`  
 EAS project: `@skyspeak/lockin`  
@@ -21,7 +21,7 @@ Apple team (from earlier builds): `2T8UT7AXMD`
 - `POST /api/auth/signup` and `POST /api/auth/login` return a 30-day JWT.
 - Capture, tasks, and refine stay on the same Bearer header — the token is now a user JWT instead of the shared `API_SECRET`.
 - The old `API_SECRET` still works as a Bearer token (your previous personal data).
-- Web and iPhone open on **Input your special invite code.** Your code is Railway `API_SECRET`. Extra codes can be added in `INVITE_CODES` and handed out off-platform.
+- Web and iPhone open on **Input your special invite code.** Your code is the server's `API_SECRET` (Vercel environment variable). Extra codes can be added in `INVITE_CODES` and handed out off-platform.
 - **Delete account** is in Settings (iPhone) and the account bar (web). Apple requires this.
 - Privacy Policy and Terms are public pages (needed for App Store Connect).
 
@@ -29,7 +29,7 @@ Existing tasks from the old shared API key stay on that legacy identity. New sig
 
 ---
 
-## 1. Merge this branch and deploy Railway
+## 1. Merge this branch and deploy to Vercel
 
 Do this **before** the App Store build. The phone app will call the production API to create accounts.
 
@@ -39,12 +39,12 @@ git merge feature/user-accounts
 git push origin main
 ```
 
-Railway should rebuild `@workspace/api-server` from `main`. Wait until `GET /api/healthz` returns `200`.
+Vercel builds the web app and API from `main` (see `vercel.json`). Wait until `GET /api/healthz` returns `200`.
 
 Optional: confirm signup is live:
 
 ```bash
-curl -sS -X POST https://workspaceapi-server-production-2b2a.up.railway.app/api/auth/signup \
+curl -sS -X POST https://lockin-api-server.vercel.app/api/auth/signup \
   -H 'Content-Type: application/json' \
   -d '{"email":"you@example.com","password":"at-least-8","inviteCode":"YOUR_API_SECRET"}'
 ```
@@ -53,7 +53,7 @@ You should get `{ "token": "...", "user": { "id": "...", "email": "..." } }`.
 
 ---
 
-## 2. Railway environment variables
+## 2. Vercel environment variables
 
 Keep everything you already have (`DATABASE_URL`, `API_SECRET`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `NODE_ENV=production`).
 
@@ -63,9 +63,9 @@ The first screen asks for a **special invite code**. Yours is `API_SECRET`. To h
 |---|---|---|
 | `INVITE_CODES` | Optional | Extra invite codes, comma-separated. `API_SECRET` always works too. |
 | `JWT_SECRET` | Optional | 32+ random characters to sign login tokens. If unset, `API_SECRET` is used. Setting a dedicated secret is better. |
-| `CORS_ORIGIN` | If the web app is ever hosted on another domain | Comma-separated origins. Same-origin Railway web UI does not need this. |
+| `CORS_ORIGIN` | If the web app is ever hosted on another domain | Comma-separated origins. The same-origin web UI on Vercel does not need this. |
 
-The `users` table is created automatically on API boot (`CREATE TABLE IF NOT EXISTS users`). You do not need a manual `drizzle-kit push` unless you prefer to run it against `DATABASE_PUBLIC_URL`.
+The `users` table is created by the schema upgrade that runs on every production deploy (`dist/migrate.mjs`, `CREATE TABLE IF NOT EXISTS users`). You do not need a manual `drizzle-kit push`.
 
 ---
 
@@ -92,7 +92,7 @@ You do **not** need Sign in with Apple. That is only required if you also offer 
 
 ### App Information
 
-- Privacy Policy URL: `https://workspaceapi-server-production-2b2a.up.railway.app/privacy`
+- Privacy Policy URL: `https://lockin-api-server.vercel.app/privacy`
 - Category: **Productivity**
 - Content Rights: you own the app.
 - Age Rating: complete the questionnaire. Voice notes + user-generated tasks is usually **4+**. Answer honestly; do not claim you have no user-generated content.
@@ -131,7 +131,7 @@ Lock In is a voice-first capture app. Open it, speak a thought, and tap to send.
 
 ### Support URL
 
-`https://workspaceapi-server-production-2b2a.up.railway.app/support`
+`https://lockin-api-server.vercel.app/support`
 
 That page includes `stuymusty@gmail.com` and the delete-account steps. Apple requires this URL to load.
 
@@ -164,8 +164,8 @@ Reminders stay off until the user turns them on in Settings.
 Account deletion is in Settings → Delete account.
 Privacy Policy and Terms are linked on the sign-in screen and in Settings.
 
-Privacy policy: https://workspaceapi-server-production-2b2a.up.railway.app/privacy
-Support: https://workspaceapi-server-production-2b2a.up.railway.app/support
+Privacy policy: https://lockin-api-server.vercel.app/privacy
+Support: https://lockin-api-server.vercel.app/support
 ```
 
 Create that demo account on production **before** you submit, and do not delete it while the app is In Review.
@@ -182,7 +182,7 @@ npx eas-cli@latest whoami
 npx eas-cli@latest build --platform ios --profile production
 ```
 
-`eas.json` production already sets `EXPO_PUBLIC_API_URL` to the Railway API so store users never type a server URL.
+`eas.json` production already sets `EXPO_PUBLIC_API_URL` to the Vercel API so store users never type a server URL.
 
 When the build is **Finished** in expo.dev:
 
@@ -212,7 +212,7 @@ Typical first review: 24–48 hours. Apple may reject for:
 - Missing privacy URL or a URL that does not load
 - No way to delete the account
 - Mic permission string that does not match usage (already set)
-- Crashes on launch (usually the API URL is wrong or Railway is asleep — turn **sleep** off on the Railway service)
+- Crashes on launch (usually the API URL is wrong, or the Supabase project was paused for inactivity)
 - “Sign in with Apple required” — only if you later add Google/Facebook login. Do not add those without Apple Sign In.
 
 Fix, bump build number, rebuild, resubmit.
@@ -222,7 +222,7 @@ Fix, bump build number, rebuild, resubmit.
 ## 7. After it is Approved
 
 - Release manually or automatically (you choose in the version page).
-- Keep Railway Hobby **sleep off**.
+- Keep the Supabase project active (the 5-minute pg_cron reminders do this).
 - Watch Gemini/OpenRouter spend; every capture costs model usage.
 - If you rotate `API_SECRET` or `JWT_SECRET`, everyone is signed out (JWTs become invalid if `JWT_SECRET` changes).
 
@@ -241,8 +241,8 @@ npx eas-cli@latest submit --platform android --profile production
 
 ## 9. Local smoke test before you submit
 
-1. Railway deploy of this branch is live.
-2. Web: open the Railway URL → enter your special invite code (`API_SECRET`) → create account → speak → see a task.
+1. Vercel deploy of this branch is live.
+2. Web: open the Vercel URL → enter your special invite code (`API_SECRET`) → create account → speak → see a task.
 3. Web: Delete account, confirm you are signed out and cannot log in.
 4. iPhone TestFlight build from this branch → Create account → Speak auto-listens → send.
 5. Settings → Privacy Policy opens. Settings → Delete account works.

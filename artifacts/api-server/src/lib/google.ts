@@ -19,7 +19,9 @@ export function publicOrigin(): string {
   return (
     process.env.PUBLIC_ORIGIN ||
     process.env.GOOGLE_REDIRECT_ORIGIN ||
-    "https://workspaceapi-server-production-2b2a.up.railway.app"
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "https://lockin-api-server.vercel.app")
   ).replace(/\/+$/, "");
 }
 

@@ -16,7 +16,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.skyspeak.lockin",
-      "buildNumber": "41",
+      "buildNumber": "43",
       "infoPlist": {
         "CFBundleDisplayName": "Lock In",
         "CFBundleName": "Lock In",

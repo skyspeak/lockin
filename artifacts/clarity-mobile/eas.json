@@ -37,7 +37,7 @@
       "extends": "base",
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://workspaceapi-server-production-2b2a.up.railway.app"
+        "EXPO_PUBLIC_API_URL": "https://lockin-api-server.vercel.app"
       },
       "android": {
         "buildType": "app-bundle"
