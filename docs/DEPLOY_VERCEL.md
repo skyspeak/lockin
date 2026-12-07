@@ -29,8 +29,10 @@ Supabase pg_cron ──every 5 min──► POST /api/cron/reminders
 2. **Connect → Connection string → URI**, copy two strings:
    - **Transaction pooler** (`aws-0-<region>.pooler.supabase.com:6543`), for `DATABASE_URL` on Vercel.
    - **Session pooler** (same host, port `5432`), for the data copy below.
-3. Append `?sslmode=no-verify` to both. node-postgres 8.20 treats `sslmode=require` as full
-   certificate verification, and Supabase's certificate chain fails that check.
+3. Append `?sslmode=no-verify` to the **transaction pooler** string only (the app's `DATABASE_URL`).
+   node-postgres 8.20 treats `sslmode=require` as full certificate verification, and Supabase's
+   certificate chain fails that check. Leave the session pooler string as Supabase gives it:
+   `psql`/`pg_restore` don't accept `no-verify`.
 4. **Database → Extensions**: enable `pg_cron` and `pg_net`.
 
 ## 2. Copy the data from Railway
@@ -40,7 +42,7 @@ Needs `pg_dump`/`pg_restore` 17 (`brew install libpq && brew link --force libpq`
 ```bash
 cd ~/Documents/Cursor/lockin
 OLD=$(railway variables --service Postgres --kv | sed -n 's/^DATABASE_PUBLIC_URL=//p')   # or copy it from Railway → Postgres → Connect
-NEW='postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=no-verify'
+NEW='postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres'
 
 pg_dump "$OLD" --format=custom --no-owner --no-privileges --schema=public -f lockin.dump
 pg_restore --no-owner --no-privileges --dbname "$NEW" lockin.dump
